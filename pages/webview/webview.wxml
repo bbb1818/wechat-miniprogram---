@@ -1,0 +1,8 @@
+<web-view wx:if="{{!failed}}" src="{{url}}" bindload="onWebLoad" binderror="onWebError"></web-view>
+<view class="web-fallback" wx:if="{{failed}}">
+  <view class="web-fallback-card">
+    <view class="web-fallback-title">网页版暂时打不开</view>
+    <view class="web-fallback-text">请确认微信公众平台已把 idea.beibaba.cn 配置为业务域名，并且服务器 HTTPS 证书已生效。</view>
+    <button class="web-fallback-btn" bindtap="copyWebUrl">复制网页版链接</button>
+  </view>
+</view>

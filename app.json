@@ -1,0 +1,17 @@
+{
+  "pages": [
+    "pages/board/board",
+    "pages/login/login",
+    "pages/webview/webview"
+  ],
+  "window": {
+    "navigationStyle": "custom",
+    "navigationBarTitleText": "My Idea Wall",
+    "navigationBarBackgroundColor": "#f6f0e6",
+    "navigationBarTextStyle": "black",
+    "backgroundColor": "#f6f0e6"
+  },
+  "lazyCodeLoading": "requiredComponents",
+  "style": "v2",
+  "sitemapLocation": "sitemap.json"
+}

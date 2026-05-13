@@ -1,0 +1,679 @@
+﻿<view class="board-page is-personal-space {{moodThemeClass}} {{backgroundClass}}">
+  <view class="safe-top-fill"></view>
+  <image wx:if="{{backgroundImage}}" class="board-bg-image" src="{{backgroundImage}}" mode="aspectFill" style="filter: blur({{backgroundBlur}}rpx);"></image>
+  <view wx:if="{{backgroundImage}}" class="board-bg-wash"></view>
+  <view wx:if="{{backgroundFadeVisible}}" class="mood-bg-fade {{backgroundFadeClass}}"></view>
+  <view class="topbar">
+    <view class="hero-row">
+      <view class="hero-copy">
+        <view class="date-picker">
+          <view class="week">Week {{week.number}}</view>
+          <view class="space">
+            <text wx:if="{{userId}}">ID {{userId}} · </text><text wx:elif="{{isGuestMode}}">游客浏览 · </text>{{activeDateLabel}}
+            <view class="date-switch-btn" catchtap="openCalendarPanel">切换日期</view>
+          </view>
+        </view>
+      </view>
+    </view>
+    <view class="meta-row">
+      <view class="space-badge personal">
+        {{isGuestMode ? '游客本地画布' : '个人灵感画布'}}
+      </view>
+      <view class="top-actions">
+        <view class="top-more" catchtap="toggleMenu">
+          <text>更多</text>
+        </view>
+        <view class="top-help top-help-inline" catchtap="openOperationHint">
+          <text>操作提示</text>
+        </view>
+      </view>
+    </view>
+
+    <view class="week-controls">
+      <view class="nav-pill" bindtap="prevWeek">上一周</view>
+      <view class="nav-pill current" bindtap="goToday">今天</view>
+      <view class="nav-pill" bindtap="nextWeek">下一周</view>
+    </view>
+
+    <view class="day-row">
+      <block wx:for="{{weekDays}}" wx:key="dateKey">
+        <view class="day-chip {{activeDateKey == item.dateKey ? 'active' : ''}}" data-key="{{item.dateKey}}" catchtap="selectDay">
+          <text wx:if="{{item.hasMood}}" class="day-chip-dot"></text>
+          <text wx:if="{{item.hasAnniversary}}" class="day-chip-anniversary-dot"></text>
+          <text wx:if="{{item.hasMedia}}" class="day-chip-media-dot"></text>
+          <text class="day-num">{{item.num}}</text>
+          <text class="day-name">{{item.name}}</text>
+        </view>
+      </block>
+    </view>
+  </view>
+
+  <view class="sticker-task-toast {{stickerTaskState}}" wx:if="{{stickerTaskVisible}}" catchtap="noop">
+    <view class="sticker-task-spinner" wx:if="{{stickerTaskState == 'running'}}"></view>
+    <view class="sticker-task-mark" wx:elif="{{stickerTaskState == 'done'}}">✓</view>
+    <view class="sticker-task-mark fail" wx:elif="{{stickerTaskState == 'failed'}}">!</view>
+    <view class="sticker-task-copy">
+      <view class="sticker-task-title">{{stickerTaskText}}</view>
+      <view class="sticker-task-subtitle">{{stickerTaskSubtext}}</view>
+    </view>
+  </view>
+
+  <view class="calendar-mask" wx:if="{{showCalendarPanel}}" catchtap="closeCalendarPanel"></view>
+  <view class="calendar-panel" wx:if="{{showCalendarPanel}}" catchtap="noop">
+    <view class="calendar-head">
+      <view class="calendar-nav" catchtap="prevCalendarMonth">‹</view>
+      <view class="calendar-title">{{calendarMonthLabel}}</view>
+      <view class="calendar-nav" catchtap="nextCalendarMonth">›</view>
+      <view class="calendar-close" catchtap="closeCalendarPanel">关闭</view>
+    </view>
+    <view class="calendar-legend">
+      <view><text class="legend-dot mood"></text>心情</view>
+      <view><text class="legend-dot anniversary"></text>纪念日</view>
+      <view><text class="legend-dot legend-media"></text>素材</view>
+    </view>
+    <view class="calendar-weekdays">
+      <text>日</text><text>一</text><text>二</text><text>三</text><text>四</text><text>五</text><text>六</text>
+    </view>
+    <view class="calendar-grid">
+      <block wx:for="{{calendarDays}}" wx:key="key">
+        <view wx:if="{{item.isBlank}}" class="calendar-day is-blank"></view>
+        <view wx:else class="calendar-day {{item.isActive ? 'active' : ''}} {{item.isToday ? 'today' : ''}}" data-key="{{item.dateKey}}" catchtap="selectCalendarDay">
+          <text wx:if="{{item.hasMood}}" class="day-chip-dot"></text>
+          <text wx:if="{{item.hasAnniversary}}" class="day-chip-anniversary-dot"></text>
+          <text wx:if="{{item.hasMedia}}" class="day-chip-media-dot"></text>
+          <text class="day-num">{{item.num}}</text>
+          <text class="day-name">{{item.name}}</text>
+        </view>
+      </block>
+    </view>
+    <view class="calendar-actions">
+      <view class="calendar-action cancel" catchtap="closeCalendarPanel">取消</view>
+      <view class="calendar-action confirm" catchtap="confirmCalendarDate">确认选择</view>
+    </view>
+  </view>
+
+  <view class="operation-hint-mask" wx:if="{{showOperationHint}}" catchtap="closeOperationHint"></view>
+  <view class="operation-hint" wx:if="{{showOperationHint}}" catchtap="noop">
+    <view class="operation-hint-head">
+      <view class="operation-hint-title">操作提示</view>
+      <view class="operation-hint-subtitle">先记住这几件事，就能顺手玩起来</view>
+    </view>
+    <view class="operation-hint-grid">
+      <view class="operation-hint-item">
+        <view class="operation-hint-step">放素材</view>
+        <view class="operation-hint-copy">
+          <text class="operation-hint-point">右下角 +：上传图片、视频、贴纸。</text>
+          <text class="operation-hint-point">贴纸会尽量抠主体并加白边。</text>
+        </view>
+      </view>
+      <view class="operation-hint-item">
+        <view class="operation-hint-step">调位置</view>
+        <view class="operation-hint-copy">
+          <text class="operation-hint-point">单指拖动素材，松手停在当前位置。</text>
+          <text class="operation-hint-point">双指捏合图片和贴纸可缩放。</text>
+        </view>
+      </view>
+      <view class="operation-hint-item">
+        <view class="operation-hint-step">看详情</view>
+        <view class="operation-hint-copy">
+          <text class="operation-hint-point">点素材一次显示备注、删除和标签。</text>
+          <text class="operation-hint-point">再点一次进入详情；长按也可以删除。</text>
+        </view>
+      </view>
+      <view class="operation-hint-item">
+        <view class="operation-hint-step">标签</view>
+        <view class="operation-hint-copy">
+          <text class="operation-hint-point">点左上角标签会扇形展开全部标签。</text>
+          <text class="operation-hint-point">标签只保存在本机，不再同步到云端。</text>
+        </view>
+      </view>
+      <view class="operation-hint-item">
+        <view class="operation-hint-step">背景</view>
+        <view class="operation-hint-copy">
+          <text class="operation-hint-point">更多里点背景设置，可上传自定义背景图。</text>
+          <text class="operation-hint-point">滑动模糊条可以调背景虚化程度。</text>
+        </view>
+      </view>
+      <view class="operation-hint-item">
+        <view class="operation-hint-step">AI 对话</view>
+        <view class="operation-hint-copy">
+          <text class="operation-hint-point">点右下角呆呆猪按钮，和它语音聊天。</text>
+          <text class="operation-hint-point">若厂商不支持语音，会自动改用文字输入。</text>
+        </view>
+      </view>
+      <view class="operation-hint-item">
+        <view class="operation-hint-step">桌宠</view>
+        <view class="operation-hint-copy">
+          <text class="operation-hint-point">点呆呆猪看气泡，长按打开桌宠菜单。</text>
+          <text class="operation-hint-point">菜单里可摸头、喂灵感糖、抽今日小签和换装。</text>
+        </view>
+      </view>
+      <view class="operation-hint-item">
+        <view class="operation-hint-step">睡眠</view>
+        <view class="operation-hint-copy">
+          <text class="operation-hint-point">菜单里点回去睡觉，它会走出画布休息。</text>
+          <text class="operation-hint-point">晚上 10 点后会趴睡，点一下可唤醒。</text>
+        </view>
+      </view>
+      <view class="operation-hint-item">
+        <view class="operation-hint-step">日记录</view>
+        <view class="operation-hint-copy">
+          <text class="operation-hint-point">心情：查看、编辑、保存或一键清空当天状态。</text>
+          <text class="operation-hint-point">纪念日：按类型、备注、日期三步新建卡片。</text>
+        </view>
+      </view>
+      <view class="operation-hint-item">
+        <view class="operation-hint-step">本地</view>
+        <view class="operation-hint-copy">
+          <text class="operation-hint-point">素材内容主要保存在当前设备。</text>
+          <text class="operation-hint-point">换设备或清缓存后，本地素材可能看不到。</text>
+        </view>
+      </view>
+    </view>
+    <view class="operation-hint-close" catchtap="closeOperationHint">我知道了</view>
+  </view>
+
+  <view class="active-day-mood {{activeDayMeta.hasMood ? 'has-saved' : ''}}">
+    <view class="top-chip-row">
+      <view
+        class="day-mood-btn {{activeDayMeta.hasMood ? 'has-mood' : ''}}"
+        data-key="{{activeDateKey}}"
+        catchtap="onDayMoodButtonTap"
+      >
+        <text class="day-mood-dot"></text>
+        <text class="day-mood-text">{{activeDayMeta.compactText || '心情'}}</text>
+      </view>
+      <view
+        class="anniversary-chip {{anniversaryMeta.hasAnniversary ? 'has-anniversary' : ''}}"
+        catchtap="openAnniversaryPanel"
+      >
+        <text class="anniversary-dot"></text>
+        <view class="anniversary-copy">
+          <text class="anniversary-title">{{anniversaryMeta.compactTitle || '纪念日'}}</text>
+          <text class="anniversary-days">{{anniversaryMeta.compactDays || '未记录'}}</text>
+        </view>
+        <text wx:if="{{anniversaryMeta.total > 1}}" class="anniversary-count">{{anniversaryMeta.total}}</text>
+      </view>
+    </view>
+        <view
+          wx:if="{{activeDayMeta.hasMood && expandedDayMoodDate == activeDateKey}}"
+          class="day-mood-note {{expandedDayMoodDate == activeDateKey ? 'is-expanded' : ''}}"
+          data-key="{{activeDateKey}}"
+          catchtap="toggleDayMoodNote"
+        >
+      <text class="day-mood-note-title">{{activeDayMeta.dayMood || "今日状态"}}</text>
+      <text wx:if="{{expandedDayMoodDate == activeDateKey && activeDayMeta.dayStatus}}" class="day-mood-note-body">{{activeDayMeta.dayStatus}}</text>
+      <view class="day-mood-edit" data-key="{{activeDateKey}}" catchtap="openDayMoodEditor">编辑</view>
+      </view>
+    <view class="mood-layer" wx:if="{{showMoodPanel}}" data-no-drag="1" catchtap="noop">
+    <view class="mood-panel panel" data-no-drag="1" catchtap="noop">
+      <view class="panel-head">
+        <view class="panel-title">今日状态 · {{moodPanelDateLabel || activeDateLabel}}</view>
+        <view class="panel-close" catchtap="closeMoodPanel">关闭</view>
+      </view>
+      <view class="preset-label">心情预设</view>
+        <view class="preset-row">
+          <block wx:for="{{moodPresetItems}}" wx:key="text">
+            <view class="preset-chip {{item.active ? 'is-active' : ''}}" data-value="{{item.text}}" data-no-drag="1" catchtap="useMoodPreset">{{item.text}}</view>
+          </block>
+        </view>
+        <view class="preset-more" data-no-drag="1" catchtap="toggleMoodPresets">{{moodMoreLabel}}</view>
+        <view class="mood-edit-card" catchtap="promptDayMood">
+          <text class="mood-edit-label">自定义心情</text>
+          <text class="mood-edit-value {{dayMood ? 'has-value' : ''}}">{{dayMood || '点击输入，比如：松弛、开心、有点累'}}</text>
+        </view>
+        <view class="preset-label">状态预设</view>
+        <view class="preset-row">
+          <block wx:for="{{statusPresetItems}}" wx:key="text">
+            <view class="preset-chip muted {{item.used ? 'is-used' : ''}}" data-value="{{item.text}}" data-no-drag="1" catchtap="useStatusPreset">{{item.text}}</view>
+          </block>
+        </view>
+        <view class="preset-more" data-no-drag="1" catchtap="toggleStatusPresets">{{statusMoreLabel}}</view>
+        <view class="mood-edit-card status" catchtap="promptDayStatus">
+          <text class="mood-edit-label">状态备注</text>
+          <text class="mood-edit-value {{dayStatus ? 'has-value' : ''}}">{{dayStatus || '点击写下今天的状态或备注'}}</text>
+        </view>
+      <view class="mood-actions">
+        <view class="mood-action mood-action-clear" data-no-drag="1" catchtap="clearDayMoodDraft">一键清空</view>
+        <view class="mood-action mood-action-save {{moodSaving ? 'is-saving' : ''}}" data-no-drag="1" catchtap="saveDayMood">{{moodSaving ? '保存中' : '保存状态'}}</view>
+      </view>
+    </view>
+  </view>
+    <view class="anniversary-layer" wx:if="{{showAnniversaryPanel}}" data-no-drag="1" catchtap="noop">
+      <view class="anniversary-panel panel" data-no-drag="1" catchtap="noop">
+        <view class="panel-head">
+          <view class="panel-title">纪念日</view>
+          <view class="panel-close" catchtap="closeAnniversaryPanel">关闭</view>
+        </view>
+        <view class="anniversary-hero {{anniversaryMeta.hasAnniversary ? 'has-data' : ''}}">
+          <view class="anniversary-hero-copy">
+            <text class="anniversary-hero-kicker">{{anniversaryMeta.total ? ('已记录 ' + anniversaryMeta.total + ' 条') : '还没有纪念日'}}</text>
+            <text class="anniversary-hero-title">{{anniversaryMeta.title || '纪念日'}}</text>
+            <text class="anniversary-hero-days">{{anniversaryMeta.hasAnniversary ? ('已经持续 ' + anniversaryMeta.days + ' 天') : '先新建一条属于你的纪念日'}}</text>
+            <text wx:if="{{anniversaryMeta.hasAnniversary}}" class="anniversary-hero-date">{{anniversaryMeta.startDateLabel}}</text>
+            <text wx:if="{{anniversaryMeta.hasAnniversary && anniversaryMeta.note}}" class="anniversary-hero-note">{{anniversaryMeta.note}}</text>
+          </view>
+          <view class="anniversary-hero-actions">
+            <view class="anniversary-hero-pill" catchtap="startNewAnniversary">新建</view>
+            <view wx:if="{{anniversaryMeta.total > 1}}" class="anniversary-switch-row">
+              <view class="anniversary-switch wide" data-direction="prev" catchtap="switchAnniversary">上一条</view>
+              <view class="anniversary-switch wide" data-direction="next" catchtap="switchAnniversary">下一条</view>
+            </view>
+          </view>
+        </view>
+        <view class="anniversary-section">
+          <view class="anniversary-section-head">
+            <view class="preset-label">已保存</view>
+            <view class="anniversary-mini-note">{{editingAnniversaryId ? '当前正在编辑' : '点卡片切换'}}</view>
+          </view>
+          <view class="anniversary-list" wx:if="{{anniversaryItems.length}}">
+            <block wx:for="{{anniversaryItems}}" wx:key="id">
+                <view class="anniversary-list-item {{item.isActive ? 'is-active' : ''}}" data-id="{{item.id}}" catchtap="activateAnniversaryItem">
+                  <view class="anniversary-card-delete" data-id="{{item.id}}" catchtap="deleteAnniversaryItem"></view>
+                  <view class="anniversary-list-copy">
+                    <view class="anniversary-list-top">
+                      <text class="anniversary-list-title">{{item.title}}</text>
+                      <text class="anniversary-list-days">第{{item.days}}天</text>
+                    </view>
+                  <text class="anniversary-list-meta">{{item.startDateLabel}}</text>
+                  <text wx:if="{{item.note}}" class="anniversary-list-note">{{item.note}}</text>
+                </view>
+                  <view class="anniversary-card-actions">
+                    <view class="anniversary-list-mark">{{item.isActive ? '当前' : '切换'}}</view>
+                    <view class="anniversary-edit-btn" data-id="{{item.id}}" catchtap="selectAnniversaryItem">编辑</view>
+                  </view>
+                </view>
+            </block>
+          </view>
+          <view class="panel-note" wx:else>还没有纪念日，先新建一条吧。</view>
+        </view>
+        <view class="anniversary-empty-guide" wx:if="{{!anniversaryComposerOpen}}">
+          <text class="anniversary-empty-title">先点上面的“新建”开始添加纪念日</text>
+          <text class="anniversary-empty-copy">点了新建之后，才会展开预设类型、日期和备注卡片，这样更不容易看懵。</text>
+          <view class="anniversary-empty-action" catchtap="startNewAnniversary">新建纪念日</view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <view class="anniversary-wizard-mask" wx:if="{{showAnniversaryWizard}}" catchtap="closeAnniversaryWizard"></view>
+  <view class="anniversary-wizard-modal" wx:if="{{showAnniversaryWizard}}" data-no-drag="1" catchtap="noop">
+    <view class="anniversary-wizard-head">
+      <view>
+        <text class="anniversary-wizard-title">添加纪念日</text>
+        <text class="anniversary-wizard-subtitle">{{anniversaryComposerStep == 'type' ? '先选择一个类型' : (anniversaryComposerStep == 'note' ? '要不要加备注？' : '选择开始日期')}}</text>
+      </view>
+      <view class="panel-close" catchtap="closeAnniversaryWizard">关闭</view>
+    </view>
+      <view class="anniversary-step-tabs">
+        <view class="anniversary-step-tab {{anniversaryComposerStep == 'type' ? 'is-active' : ''}}">
+          <text class="anniversary-step-dot">1</text>
+          <text class="anniversary-step-text">选择类型</text>
+        </view>
+        <view class="anniversary-step-tab {{anniversaryComposerStep == 'note' ? 'is-active' : ''}}">
+          <text class="anniversary-step-dot">2</text>
+          <text class="anniversary-step-text">补充备注</text>
+        </view>
+        <view class="anniversary-step-tab {{anniversaryComposerStep == 'date' ? 'is-active' : ''}}">
+          <text class="anniversary-step-dot">3</text>
+          <text class="anniversary-step-text">选择日期</text>
+        </view>
+      </view>
+
+      <view wx:if="{{anniversaryComposerStep == 'type'}}" class="anniversary-wizard-panel">
+        <view class="anniversary-flow-note">先选择一个纪念日标签，也可以自定义。选好后再点下一步。</view>
+        <block wx:for="{{anniversaryPresetGroups}}" wx:key="label">
+          <view class="anniversary-preset-group">
+          <view class="anniversary-preset-group-head">
+            <text class="anniversary-preset-label">{{item.label}}</text>
+            <view wx:if="{{item.showMore}}" class="anniversary-group-toggle" data-label="{{item.label}}" catchtap="toggleAnniversaryPresetGroup">{{item.moreLabel}}</view>
+          </view>
+          <view class="anniversary-preset-grid">
+            <block wx:for="{{item.items}}" wx:key="text">
+              <view class="anniversary-preset-card {{item.active ? 'is-active' : ''}}" data-value="{{item.text}}" data-no-drag="1" catchtap="useAnniversaryPreset">{{item.text}}</view>
+            </block>
+            </view>
+          </view>
+        </block>
+      </view>
+  
+    <view wx:elif="{{anniversaryComposerStep == 'note'}}" class="anniversary-wizard-panel">
+      <view class="anniversary-flow-note">要不要给“{{anniversaryTitle || '这个纪念日'}}”加一句备注？这一步可以跳过。</view>
+      <view class="anniversary-edit-card note-card" catchtap="promptAnniversaryNote">
+        <view class="anniversary-edit-top">
+          <text class="anniversary-edit-step">02</text>
+          <text class="anniversary-edit-label">备注内容</text>
+        </view>
+        <text class="anniversary-edit-value multiline {{anniversaryNote ? 'has-value' : ''}}">{{anniversaryNote || '点这里写备注，比如地点、天气或一句想记住的话'}}</text>
+      </view>
+      </view>
+  
+    <view wx:else class="anniversary-wizard-panel">
+      <view class="anniversary-flow-note">最后选择从哪一天开始纪念，保存后会自动计算持续天数。</view>
+      <picker mode="date" value="{{anniversaryDate}}" bindchange="onAnniversaryDateChange">
+        <view class="anniversary-edit-card">
+          <view class="anniversary-edit-top">
+            <text class="anniversary-edit-step">03</text>
+            <text class="anniversary-edit-label">开始日期</text>
+          </view>
+          <text class="anniversary-edit-value {{anniversaryDate ? 'has-value' : ''}}">{{anniversaryDate || '点这里选择纪念日日期'}}</text>
+          <text class="anniversary-edit-hint">选好日期后点击保存</text>
+        </view>
+      </picker>
+      <view class="anniversary-review-card">
+        <text class="anniversary-review-title">{{anniversaryTitle || '未选择类型'}}</text>
+        <text class="anniversary-review-copy">{{anniversaryNote || '没有备注'}}</text>
+      </view>
+      </view>
+      <view wx:if="{{anniversaryComposerStep == 'type'}}" class="anniversary-action-row">
+        <view class="anniversary-action-card muted" catchtap="promptAnniversaryTitle">自定义名称</view>
+        <view class="anniversary-action-card primary" data-step="note" catchtap="goAnniversaryStep">下一步</view>
+      </view>
+      <view wx:elif="{{anniversaryComposerStep == 'note'}}" class="anniversary-action-row">
+        <view class="anniversary-action-card muted" catchtap="skipAnniversaryNote">跳过备注</view>
+        <view class="anniversary-action-card primary" data-step="date" catchtap="goAnniversaryStep">下一步</view>
+      </view>
+      <view wx:else class="anniversary-action-row">
+        <view class="anniversary-action-card muted" data-step="note" catchtap="goAnniversaryStep">上一步</view>
+        <view class="anniversary-action-card primary {{anniversarySaving ? 'is-saving' : ''}}" data-no-drag="1" catchtap="saveAnniversary">{{anniversarySaving ? '保存中' : (editingAnniversaryId ? '保存修改' : '保存纪念日')}}</view>
+      </view>
+    </view>
+
+  <view class="menu-mask" wx:if="{{showMenu}}" catchtap="closeMenu"></view>
+  <view class="menu-popover" wx:if="{{showMenu}}" catchtap="noop">
+    <view class="menu-note">{{isGuestMode ? '游客模式 · 当前内容只保存在本机' : (userId + ' · 个人灵感画布')}}</view>
+    <view class="menu-item" bindtap="openBackgroundPanel">背景设置</view>
+    <view class="menu-item" bindtap="toggleAiPanel">AI 接口设置</view>
+    <view class="menu-item" wx:if="{{!petVisible}}" bindtap="showPetAgain">唤醒呆呆猪</view>
+    <view class="menu-item" wx:if="{{!isGuestMode}}" bindtap="openLogs">操作日志</view>
+    <view class="menu-item primary" wx:if="{{isGuestMode}}" bindtap="goLogin">登录 / 注册</view>
+    <view class="menu-item danger" wx:if="{{!isGuestMode}}" bindtap="logout">退出账号</view>
+  </view>
+
+  <view class="background-panel panel" wx:if="{{showBackgroundPanel}}" catchtap="noop">
+    <view class="panel-head">
+      <view class="panel-title">背景设置</view>
+      <view class="panel-close" bindtap="closeBackgroundPanel">关闭</view>
+    </view>
+    <view class="background-actions">
+      <view class="background-action primary" catchtap="chooseBackgroundImage">上传背景图</view>
+      <view class="background-action" catchtap="clearBackgroundImage">恢复默认</view>
+    </view>
+    <view class="background-blur-card">
+      <view class="background-blur-head">
+        <text>背景模糊</text>
+        <text>{{backgroundBlur}} rpx</text>
+      </view>
+      <slider min="0" max="40" step="2" value="{{backgroundBlur}}" activeColor="#2f2a25" backgroundColor="rgba(80,64,48,0.12)" block-size="18" bindchanging="onBackgroundBlurChanging" bindchange="onBackgroundBlurChange" />
+    </view>
+  </view>
+
+  <view class="ai-panel panel" wx:if="{{showAiPanel}}">
+    <view class="panel-head">
+      <view class="panel-title">AI 接口设置</view>
+      <view class="panel-close" bindtap="toggleAiPanel">关闭</view>
+    </view>
+    <view class="panel-note">只选模型厂商并填写 API Key，小程序会按场景自动匹配图片识别、反推提示词、呆呆猪对话和语音模型，不需要手动选择模型版本。</view>
+    <view class="preset-label">模型厂商</view>
+    <picker mode="selector" range="{{aiProviderNames}}" value="{{aiProviderIndex}}" bindchange="onAiProviderChange">
+      <view class="ai-select">{{aiProviderLabel || '选择厂商'}}</view>
+    </picker>
+    <input class="input" password value="{{aiApiKey}}" placeholder="API Key" placeholder-class="placeholder" bindinput="onAiApiKey" />
+    <view class="ai-auto-info">
+      <text>接口地址和任务模型会自动匹配：上传图片走视觉识别，呆呆猪聊天走对话能力；支持语音的厂商会自动朗读回复。</text>
+    </view>
+    <view class="ai-auto-info">
+      <text>AI 配置会保存到当前账号，换设备登录同一 ID 会自动同步。贴纸抠图走网站统一服务，服务未启动时会先生成普通白边贴纸。</text>
+    </view>
+    <button class="pill pill-primary full" bindtap="saveAiSettings">保存 AI 接口</button>
+    <view class="panel-note" wx:if="{{aiStatus}}">{{aiStatus}}</view>
+  </view>
+
+  <view class="log-panel panel" wx:if="{{showLogs}}">
+    <view class="panel-head">
+      <view class="panel-title">操作日志</view>
+      <view class="panel-close" bindtap="openLogs">关闭</view>
+    </view>
+    <block wx:for="{{logs}}" wx:key="id">
+      <view class="log-item">
+        <view>{{item.action}}</view>
+        <view class="log-meta">{{item.summary}}</view>
+      </view>
+    </block>
+    <view class="panel-note" wx:if="{{!logs.length}}">暂无操作记录</view>
+  </view>
+
+  <view class="drag-hint" wx:if="{{dragHint}}">{{dragHint}}</view>
+
+  <view class="wall {{activeDragId ? 'is-reordering' : ''}}" style="{{wallStyle}}">
+    <block wx:for="{{visibleEntries}}" wx:key="id">
+      <view
+        class="photo-card {{item.cardClass}}"
+        data-id="{{item.id}}"
+        style="{{item.cardStyle}}{{activeDragId == item.id ? activeDragStyle : ''}}{{activeResizeId == item.id ? activeResizeCardStyle : ''}}"
+        bindtouchstart="onCardTouchStart"
+        catchtouchmove="onCardTouchMove"
+        bindtouchend="onCardTouchEnd"
+        bindtouchcancel="onCardTouchCancel"
+      >
+        <view wx:if="{{!item.isSticker && item.mediaKind !== 'audio' && item.decorMode == 'pin'}}" class="pin" style="{{item.pinStyle}}"></view>
+        <view wx:elif="{{!item.isSticker && item.mediaKind !== 'audio'}}" class="tape tape-{{index % 3}}"></view>
+        <view
+          wx:if="{{item.visibleTags.length}}"
+          class="tag-stack {{item.isTagOpen ? 'is-open' : ''}}"
+          data-id="{{item.id}}"
+          data-no-drag="1"
+          catchtouchstart="noop"
+          catchtouchmove="noop"
+          catchtouchend="toggleTagStack"
+        >
+          <view class="tag-chip tag-main" data-id="{{item.id}}" data-no-drag="1" catchtouchend="toggleTagStack">{{item.tagMain}}</view>
+          <block wx:for="{{item.tagChips}}" wx:for-item="tagItem" wx:key="tag">
+            <view class="tag-chip tag-secondary" style="{{tagItem.spreadStyle}}" data-id="{{item.id}}" data-no-drag="1" catchtouchend="toggleTagStack">{{tagItem.tag}}</view>
+          </block>
+        </view>
+        <image wx:if="{{item.mediaKind === 'image' && item.displayUrl}}" class="media {{item.isSticker ? 'sticker-media' : ''}}" style="{{item.mediaStyle}}{{activeResizeId == item.id ? activeResizeMediaStyle : ''}}" mode="aspectFit" src="{{item.displayUrl}}" />
+        <view wx:elif="{{item.mediaKind === 'image'}}" class="media media-placeholder {{item.isSticker ? 'sticker-media' : ''}}" style="{{item.mediaStyle}}{{activeResizeId == item.id ? activeResizeMediaStyle : ''}}">图片加载中</view>
+        <video wx:elif="{{item.mediaKind === 'video'}}" class="media" style="{{item.mediaStyle}}{{activeResizeId == item.id ? activeResizeMediaStyle : ''}}" src="{{item.displayUrl || item.mediaUrl}}" poster="{{item.videoPoster}}" autoplay="{{item.autoPlayMedia}}" muted loop controls="{{false}}" />
+        <view wx:elif="{{item.mediaKind === 'audio'}}" class="audio-capsule {{item.isAudioPlaying ? 'is-playing' : ''}}" style="{{item.mediaStyle}}{{activeResizeId == item.id ? activeResizeMediaStyle : ''}}">
+          <view class="audio-play-mark {{item.isAudioPlaying ? 'is-pause' : 'is-play'}}" data-id="{{item.id}}" data-no-drag="1" catchtap="toggleAudioPlayback"></view>
+          <view class="audio-wave">
+            <view class="audio-bar audio-bar-1"></view>
+            <view class="audio-bar audio-bar-2"></view>
+            <view class="audio-bar audio-bar-3"></view>
+            <view class="audio-bar audio-bar-4"></view>
+            <view class="audio-bar audio-bar-5"></view>
+            <view class="audio-bar audio-bar-6"></view>
+            <view class="audio-bar audio-bar-7"></view>
+          </view>
+          <view class="audio-title">{{item.audioLabel || '今日录音'}}</view>
+        </view>
+        <view wx:else class="file-box" style="{{item.mediaStyle}}{{activeResizeId == item.id ? activeResizeMediaStyle : ''}}">{{item.fileName || '文件'}}</view>
+        <view wx:if="{{item.note && item.mediaKind !== 'audio'}}" class="card-note-strip">{{item.note}}</view>
+        <view
+          class="card-hitbox {{item.isSticker ? 'sticker-hitbox' : ''}}"
+          data-id="{{item.id}}"
+          bindtap="openPreview"
+        ></view>
+        <view
+          class="resize-handle"
+          data-id="{{item.id}}"
+          data-resize="1"
+          bindtouchstart="onResizeStart"
+          catchtouchmove="onResizeMove"
+          bindtouchend="onResizeEnd"
+          bindtouchcancel="onResizeCancel"
+        ></view>
+      </view>
+    </block>
+  </view>
+
+  <view class="empty" wx:if="{{!visibleEntries.length}}">
+    这一天还没有素材，点右下角的 + 上传一张吧。  </view>
+
+  <view class="fab-group">
+    <button class="fab primary" catchtap="openUploadSheet" aria-label="上传素材">
+      <text class="fab-plus">+</text>
+    </button>
+    <button
+      class="fab voice {{recordingVoice ? 'is-recording' : ''}}"
+      catchtap="recordDayVoice"
+      catchlongpress="startHoldVoiceRecord"
+      catchtouchend="finishHoldVoiceRecord"
+      aria-label="和呆呆猪语音对话"
+    >
+      <view class="pet-chat-icon">
+        <view class="pet-chat-ear pet-chat-ear-left"></view>
+        <view class="pet-chat-ear pet-chat-ear-right"></view>
+        <view class="pet-chat-face">
+          <view class="pet-chat-eye pet-chat-eye-left"></view>
+          <view class="pet-chat-eye pet-chat-eye-right"></view>
+          <view class="pet-chat-nose">
+            <view class="pet-chat-nostril"></view>
+            <view class="pet-chat-nostril"></view>
+          </view>
+        </view>
+        <view class="pet-chat-bubble">
+          <view class="pet-chat-dot dot-1"></view>
+          <view class="pet-chat-dot dot-2"></view>
+        </view>
+      </view>
+    </button>
+    <view class="voice-panel" wx:if="{{voicePanelOpen}}" catchtap="noop">
+      <view class="voice-panel-title">{{recordingVoice ? '呆呆猪正在听' : '和呆呆猪说话'}}</view>
+      <view class="voice-panel-text">{{recordingVoice ? '说完后再次点击呆呆猪对话按钮结束；能识别时它会直接回复你。' : '点右下角按钮和呆呆猪语音说话；暂不支持识别时可用长按菜单里的聊天。'}}</view>
+      <view class="voice-panel-actions">
+        <view class="voice-panel-action primary" catchtap="recordDayVoice">{{recordingVoice ? '完成' : '开始'}}</view>
+        <view class="voice-panel-action" catchtap="cancelVoiceRecord">取消</view>
+      </view>
+    </view>
+  </view>
+
+  <view
+    wx:if="{{petVisible}}"
+    class="desk-pet {{petEdgeClass}} {{petOutfitClass}} {{petBubbleText ? 'is-talking' : ''}} {{petListening ? 'is-listening' : ''}} {{petSpeaking ? 'is-speaking' : ''}} {{petSleeping ? 'is-sleeping' : ''}} {{petSleepHiding ? 'is-sleep-hiding' : ''}} {{petDragging ? 'is-dragging' : ''}} {{petDragLeanClass}} {{petActionClass}}"
+    style="{{petStyle}}"
+    catchtouchmove="onPetTouchMove"
+    catchtouchend="onPetTouchEnd"
+    catchtouchcancel="onPetTouchCancel"
+  >
+    <view class="pet-bubble" wx:if="{{petBubbleText}}">{{petBubbleText}}</view>
+    <view class="pet-menu" wx:if="{{showPetMenu}}" catchtap="noop">
+      <view class="pet-menu-title">呆呆猪</view>
+      <view class="pet-menu-status">
+        <view class="pet-menu-status-pill">亲密 {{petAffection}}</view>
+        <view class="pet-menu-status-pill">{{petAffectionLabel}}</view>
+        <view class="pet-menu-status-pill">连续 {{petStreak}} 天</view>
+      </view>
+      <view class="pet-menu-grid">
+        <view class="pet-menu-item" catchtap="petHeadPat">摸头</view>
+        <view class="pet-menu-item" catchtap="petSnack">喂糖</view>
+        <view class="pet-menu-item" catchtap="petDailyFortune">小签</view>
+        <view class="pet-menu-item" catchtap="petTodaySummary">总结</view>
+        <view class="pet-menu-item" catchtap="petChangeLook">换装</view>
+        <view class="pet-menu-item" catchtap="openPetChatSoon">聊天</view>
+      </view>
+      <view class="pet-menu-actions">
+        <view class="pet-menu-item muted" catchtap="hidePet">睡觉</view>
+        <view class="pet-menu-close" catchtap="closePetMenu">关闭</view>
+      </view>
+    </view>
+    <view class="pet-zzz" wx:if="{{petSleeping}}">
+      <text>Z</text>
+      <text>z</text>
+      <text>z</text>
+    </view>
+    <view class="pet-shadow"></view>
+    <view class="pet-outfit pet-crown"></view>
+    <view class="pet-outfit pet-leaf"></view>
+    <view class="pet-ear pet-ear-left"></view>
+    <view class="pet-ear pet-ear-right"></view>
+    <view class="pet-outfit pet-bow"></view>
+    <view class="pet-head">
+      <view class="pet-bandage"></view>
+      <view class="pet-outfit pet-star"></view>
+      <view class="pet-eye pet-eye-left"></view>
+      <view class="pet-eye pet-eye-right"></view>
+      <view class="pet-blush pet-blush-left"></view>
+      <view class="pet-blush pet-blush-right"></view>
+      <view class="pet-nose">
+        <view class="pet-nostril pet-nostril-left"></view>
+        <view class="pet-nostril pet-nostril-right"></view>
+      </view>
+      <view class="pet-mouth"></view>
+    </view>
+    <view class="pet-outfit pet-scarf"></view>
+    <view class="pet-body">
+      <view class="pet-arm pet-arm-left"></view>
+      <view class="pet-arm pet-arm-right"></view>
+      <view class="pet-foot pet-foot-left"></view>
+      <view class="pet-foot pet-foot-right"></view>
+      <view class="pet-tail"></view>
+    </view>
+    <view
+      class="pet-hitbox"
+      catchtouchstart="onPetTouchStart"
+      catchtouchmove="onPetTouchMove"
+      catchtouchend="onPetTouchEnd"
+      catchtouchcancel="onPetTouchCancel"
+    ></view>
+  </view>
+
+  <view class="preview-mask" wx:if="{{preview}}" bindtap="closePreview">
+    <view class="preview-card {{previewPane == 'info' ? 'is-info' : previewPane == 'prompt' ? 'is-prompt' : 'is-photo'}}" catchtap="noop">
+      <view class="preview-photo-pane" wx:if="{{previewPane == 'photo'}}">
+        <image wx:if="{{preview.mediaKind === 'image'}}" class="preview-media {{preview.isSticker ? 'sticker-preview-media' : ''}}" mode="aspectFit" src="{{preview.localPath || preview.mediaUrl || preview.mediaDataUrl}}" />
+        <video wx:elif="{{preview.mediaKind === 'video'}}" class="preview-media" src="{{preview.localPath || preview.mediaUrl}}" controls autoplay />
+        <view wx:else class="file-box big">{{preview.fileName || '文件'}}</view>
+      </view>
+      <view class="preview-info-pane" wx:elif="{{previewPane == 'info'}}">
+        <view class="preview-title">图片属性</view>
+        <view class="preview-row"><text>类型</text><text>{{preview.isSticker ? '贴纸' : preview.mediaKind || 'image'}}</text></view>
+        <view class="preview-row"><text>日期</text><text>{{preview.dateKey}}</text></view>
+        <view class="preview-tags-box">
+          <view class="analysis-label">识别标签</view>
+          <view class="preview-tags" wx:if="{{previewTagItems.length}}">
+            <block wx:for="{{previewTagItems}}" wx:key="tag">
+              <view class="preview-tag {{item.isCustom ? 'is-custom' : ''}}">
+                <text>{{item.tag}}</text>
+                <text wx:if="{{item.isCustom}}" class="preview-tag-remove" data-tag="{{item.tag}}" catchtap="removePreviewCustomTag">×</text>
+              </view>
+            </block>
+          </view>
+          <view class="preview-empty compact" wx:else>暂无标签，填入 AI 接口后上传图片会自动识别。</view>
+          <view class="custom-tag-row">
+            <input class="input custom-tag-input" value="{{previewCustomTag}}" placeholder="添加自定义标签" placeholder-class="placeholder" bindinput="onPreviewCustomTag" />
+            <view class="custom-tag-add" catchtap="addPreviewCustomTag">添加</view>
+          </view>
+        </view>
+        <textarea class="textarea preview-note-input" value="{{previewNote}}" placeholder="备注" placeholder-class="placeholder" bindinput="onPreviewNote" />
+        <button class="pill pill-primary full" bindtap="savePreviewNote">保存备注</button>
+      </view>
+      <view class="preview-info-pane prompt-pane" wx:elif="{{preview.mediaKind === 'image' && !preview.isSticker}}">
+        <view class="preview-title">反推提示词</view>
+        <button wx:if="{{preview.mediaKind === 'image' && !preview.isSticker}}" class="pill full" loading="{{preview.detailState == 'pending'}}" bindtap="runPreviewDetailAnalysis">
+          {{preview.detailState == "done" ? "重新反推提示词" : "反推提示词"}}
+        </button>
+        <view class="analysis-list" wx:if="{{previewDetailRows.length}}">
+          <block wx:for="{{previewDetailRows}}" wx:key="label">
+            <view class="analysis-row">
+              <text class="analysis-label">{{item.label}}</text>
+              <text class="analysis-text">{{item.value}}</text>
+            </view>
+          </block>
+        </view>
+        <view class="preview-empty" wx:elif="{{preview.mediaKind === 'image' && !preview.isSticker && preview.detailState == 'failed'}}">
+          提示词反推失败：{{preview.detailError || "请检查 API Key 或厂商接口"}}
+        </view>
+        <view class="preview-empty" wx:elif="{{preview.isSticker}}">
+          贴纸不会自动识别标签，也不会反推提示词。</view>
+        <view class="preview-empty" wx:elif="{{preview.mediaKind === 'image'}}">
+          这张图片还没有提示词反推结果，点上方按钮后才会调用 AI。</view>
+      </view>
+      <view class="preview-arrow" catchtap="togglePreviewPane">{{previewPane == "photo" ? "→" : (previewPane == "info" && preview.mediaKind === "image" && !preview.isSticker) ? "→" : "←"}}</view>
+      <view class="preview-close" catchtap="closePreview">×</view>
+    </view>
+  </view>
+
+  <canvas type="2d" id="stickerCutoutCanvas" canvas-id="stickerCutoutCanvas" class="sticker-cutout-canvas"></canvas>
+</view>

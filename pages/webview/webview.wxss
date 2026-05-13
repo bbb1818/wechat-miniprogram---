@@ -1,0 +1,56 @@
+page {
+  background: #f6f0e6;
+}
+
+page,
+.web-fallback,
+.web-fallback view,
+.web-fallback text,
+.web-fallback button {
+  font-family: "IdeaUnified", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif !important;
+}
+
+.web-fallback {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  padding: 40rpx;
+  background: #f6f0e6;
+}
+
+.web-fallback-card {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 34rpx;
+  border-radius: 36rpx;
+  background: rgba(255, 252, 246, 0.96);
+  box-shadow: 0 22rpx 60rpx rgba(83, 66, 49, 0.14);
+}
+
+.web-fallback-title {
+  color: #342c25;
+  font-size: 34rpx;
+  font-weight: 900;
+}
+
+.web-fallback-text {
+  margin-top: 18rpx;
+  color: rgba(83, 69, 57, 0.72);
+  font-size: 25rpx;
+  line-height: 1.65;
+}
+
+.web-fallback-btn {
+  margin-top: 28rpx;
+  height: 72rpx;
+  border-radius: 999rpx;
+  background: #2f2a25;
+  color: #fff8ec;
+  font-size: 25rpx;
+  font-weight: 900;
+  line-height: 72rpx;
+}

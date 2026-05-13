@@ -1,0 +1,34 @@
+<view class="login-page">
+  <view class="login-card">
+    <view class="kicker">PRIVATE WALL</view>
+    <view class="title hand">My Idea Wall</view>
+    <view class="subtitle">{{mode === 'register' ? '注册你的灵感库' : mode === 'recover' ? '找回你的灵感库' : '登录你的灵感库'}}</view>
+
+    <button class="wechat-submit" loading="{{wechatLoading}}" bindtap="loginWithWechat">微信快捷登录</button>
+
+    <view class="tabs">
+      <view class="tab {{mode === 'login' ? 'active' : ''}}" bindtap="setLogin">登录</view>
+      <view class="tab {{mode === 'register' ? 'active' : ''}}" bindtap="setRegister">注册</view>
+      <view class="tab {{mode === 'recover' ? 'active' : ''}}" bindtap="setRecover">找回</view>
+    </view>
+
+    <input class="input" value="{{username}}" placeholder="账号 ID" placeholder-class="placeholder" bindinput="onUsername" />
+    <input class="input" value="{{password}}" password placeholder="{{mode === 'recover' ? '新密码' : '密码'}}" placeholder-class="placeholder" bindinput="onPassword" />
+
+    <block wx:if="{{mode !== 'login'}}">
+      <input class="input" value="{{recoveryAnswer}}" placeholder="找回答案，请自己记住" placeholder-class="placeholder" bindinput="onRecovery" />
+      <view class="captcha-row">
+        <button class="captcha" bindtap="loadCaptcha">{{captcha.question || '点我刷新验证码'}}</button>
+        <input class="captcha-input" value="{{captchaAnswer}}" placeholder="答案" placeholder-class="placeholder" bindinput="onCaptcha" />
+      </view>
+    </block>
+
+    <button class="submit" loading="{{loading}}" bindtap="submit">
+      {{mode === 'register' ? '注册并进入' : mode === 'recover' ? '找回并进入' : '进入我的画布'}}
+    </button>
+    <button class="ghost-submit" bindtap="goBrowse">先逛逛</button>
+
+    <view class="status" wx:if="{{notice}}">{{notice}}</view>
+    <view class="tip">可以先游客浏览和体验画布，再自行选择登录、注册或微信快捷登录。</view>
+  </view>
+</view>

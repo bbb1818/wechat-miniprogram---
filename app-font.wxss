@@ -1,0 +1,9 @@
+@font-face {
+  font-family: "IdeaUnified";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src:
+    url("https://idea.beibaba.cn/assets/fonts/IdeaUnified-Full.woff2") format("woff2"),
+    url("https://idea.beibaba.cn/assets/fonts/IdeaUnified-Full.ttf") format("truetype");
+}

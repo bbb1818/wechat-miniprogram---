@@ -1,0 +1,9 @@
+{
+  "desc": "My Idea Wall mini program sitemap",
+  "rules": [
+    {
+      "action": "allow",
+      "page": "*"
+    }
+  ]
+}
